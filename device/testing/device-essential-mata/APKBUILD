@@ -1,0 +1,46 @@
+# Reference: <https://postmarketos.org/devicepkg>
+maintainer="Ankur Verma <ankur.verma@outlook.com>"
+pkgname=device-essential-mata
+pkgdesc="Essential PH-1"
+pkgver=5
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-postmarketos-qcom-msm8998
+	mkbootimg
+	postmarketos-base
+	soc-qcom-msm8998
+"
+makedepends="devicepkg-dev"
+source="
+	cpufreq-floor.conf
+	deviceinfo
+	kernel-cmdline.conf
+"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+
+	install -Dm644 "$srcdir"/cpufreq-floor.conf \
+		"$pkgdir"/usr/lib/tmpfiles.d/device-essential-mata-cpufreq.conf
+}
+
+nonfree_firmware() {
+	pkgdesc="Modem, Wi-Fi and GPU firmware (loaded from the device's partitions)"
+	depends="soc-qcom-msm8998-nonfree-firmware"
+	mkdir "$subpkgdir"
+}
+
+sha512sums="
+bf7afc03c0c386779663dffcd213bcf31034e6e329eb37f98e640ed0081c3571078ae6f9edbfbaaea33239fba44ef40103fc210ebf5f87baf6693a11e7a56aec  cpufreq-floor.conf
+43377a8f75ca200fce87cf59bec57c44eeba7b1bff1e85775680e7bc4d3032d09ba82edd5515eb6b23068393a26e6b12ae31b2f7820344c358833a1e57163732  deviceinfo
+04cc87ed6b0041ede7edb2693ee4dd58d6ac8f1b036a0b37e1a86cce57b66e35d9f400a3ea75d75278b028132535033915f3a2fff919866e85336c5f92a68ffe  kernel-cmdline.conf
+"
